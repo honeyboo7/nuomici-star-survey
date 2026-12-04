@@ -24,6 +24,28 @@ function speak(line) {
   el('sr-status').textContent = line;
 }
 
+// 资源飘字：每次燃料/护盾/星尘/样本增减，都在舷窗上飘出明确的 +/− 数字，
+// 让玩家亲眼看见自己的每个决定在改什么，而不是数字在角落里悄悄变。
+const RES_META = { fuel: ['⛽ 燃料', 'm-fuel'], powder: ['🛡 防粘粉', 'm-powder'], dust: ['✨ 星尘', 'm-dust'], samples: ['🧪 样本', 'm-samples'] };
+function floatFx(fx) {
+  const layer = el('float-layer'); if (!layer) return;
+  let i = 0;
+  for (const [k, v] of Object.entries(fx || {})) {
+    if (!v) continue;
+    const [label, meterId] = RES_META[k] || [k, null];
+    const chip = document.createElement('span');
+    chip.className = 'fx-chip ' + (v > 0 ? 'plus' : 'minus');
+    chip.textContent = `${label} ${v > 0 ? '+' : '−'}${Math.abs(v)}`;
+    chip.style.top = (18 + i * 9) + '%';
+    chip.style.animationDelay = (i * 0.12) + 's';
+    layer.appendChild(chip);
+    window.setTimeout(() => chip.remove(), 2400);
+    const m = meterId && el(meterId);
+    if (m) { m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
+    i += 1;
+  }
+}
+
 function paintMeters() {
   el('m-fuel').textContent = Math.round(S.fuel);
   el('m-powder').textContent = Math.round(S.powder);
@@ -72,8 +94,9 @@ function briefing() {
     <div class="row"><span>终局</span><b>S 级 · 开普勒-452b（1400 光年）</b></div>
     <div class="row"><span>解锁</span><b>样本 ≥ 5 才能校准远距跃迁</b></div>
     <p class="card-note">🧭 船长锦囊：K2-18 b 能补给，TRAPPIST-1e 的信标让后面全部航程省油 20%，巨蟹座 55 e 是高风险高回报。顺序不同，花费完全不同。</p>`;
-  el('console-btns').innerHTML = '<button class="main" id="go-map">🗺 打开星图，选第一颗星</button>';
+  el('console-btns').innerHTML = '<button class="main" id="go-first">🚀 一键前往第一站：比邻星 b（⛽8）</button><button id="go-map">🗺 打开星图，自己选航线</button>';
   el('go-map').onclick = () => { sfx.tap(); showMap(); };
+  el('go-first').onclick = () => { sfx.tap(); fly(world('proxima')); };
 }
 
 function markTabs(view) {
@@ -94,11 +117,11 @@ function showMap() {
   for (const w of WORLDS) {
     const btn = document.createElement('button');
     const visited = S.done.includes(w.key); const locked = !canGo(w);
-    btn.className = 'planet-dot' + (visited ? ' done' : '');
+    btn.className = 'planet-dot' + (visited ? ' done' : locked ? ' locked' : ' fresh');
     btn.style.left = w.pos[0] + '%'; btn.style.top = w.pos[1] + '%';
-    btn.innerHTML = `<span class="orb" style="background:${visited ? '#a5dcba' : locked ? '#54678c' : '#f0aac2'}"></span>` +
+    btn.innerHTML = `<span class="orb" style="background:${visited ? '#a5dcba' : locked ? '#54678c' : '#f0aac2'}">${visited ? '✓' : locked ? '🔒' : ''}</span>` +
       `<b>${visited || !locked ? w.cn : '🔒 未知星球'}</b>` +
-      `<small>${visited ? '✅ 已探索 · ' + w.ly + ' 光年' : locked ? w.hint + `（需样本 ${w.need}）` : w.hint + ' · ⛽' + price(w)}</small>`;
+      `<small>${visited ? '✅ 已探索 · ' + w.ly + ' 光年' : locked ? w.hint + `（需样本 ${w.need}）` : w.hint + ' · ⛽' + price(w) + ' · ' + w.danger.split(' · ')[0]}</small>`;
     btn.onclick = () => fly(w);
     nodes.appendChild(btn);
   }
@@ -122,11 +145,17 @@ function fly(w) {
   const cost = price(w);
   if (S.fuel < cost) { sfx.err(); speak('燃料不够啦！去 K2-18 b 融冰补给，或者回头看看哪条航线更省。'); return; }
   sfx.jump(); hideMap();
-  el('warpfx').classList.remove('hide');
+  const warp = el('warpfx');
+  warp.innerHTML = '✦ 跃 迁 中 ✦' + Array.from({ length: 14 }, (_, i) =>
+    `<i class="streak" style="top:${4 + i * 7}%;animation-delay:${(i % 5) * 0.09}s"></i>`).join('');
+  warp.classList.remove('hide');
+  el('window').classList.add('shaking');
   speak(`跃迁！目标 ${w.cn}，${w.ly} 光年，燃料 −${cost}。抓稳——星尘在往后跑！`);
   window.setTimeout(() => {
-    el('warpfx').classList.add('hide');
+    warp.classList.add('hide');
+    el('window').classList.remove('shaking');
     S.fuel -= cost; S.ly += w.ly;
+    floatFx({ fuel: -cost });
     park(w, false); paintMeters();
   }, shotMode ? 80 : 1150);
 }
@@ -171,27 +200,38 @@ function unveil(w) {
     <div class="row"><span>温度</span><b>${w.temp}</b></div>
     <div class="row"><span>公转周期</span><b>${w.orbit}</b></div>
     <div class="row"><span>大气</span><b>${w.air}</b></div>
+    <div class="row"><span>危险度</span><b>${w.danger}</b></div>
     <p style="margin-top:7px"><b>客观档案：</b>${w.facts}</p>
     <p class="card-note">🧑‍🚀 <b>船长手记：</b>${w.diary}</p>
+    <p class="card-event">📡 <b>特殊事件：</b>${w.event}</p>
     <p class="card-risk">⚠ ${w.hazard}</p>
-    <p style="margin-top:7px"><b>轮到你做决定：</b>每颗星球的选项都不一样，收益和代价都写在按钮上。</p>`;
+    <p style="margin-top:7px"><b>轮到你做决定：</b>每颗星球的选项都不一样，收益和代价都写在按钮上。红框的是高风险选项，得失都标出来了。</p>`;
   el('console-btns').innerHTML = w.options.map((o, i) =>
-    `<button class="pick" data-pick="${i}">▶ ${o.t}<small>${o.d}</small></button>`).join('');
+    `<button class="pick${o.gamble || (o.fx && o.fx.powder <= -20) ? ' risky' : ''}" data-pick="${i}">▶ ${o.t}<small>${o.d}</small></button>`).join('');
   document.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => settle(w, w.options[Number(b.dataset.pick)]); });
   sfx.win();
   speak(`扫描完成！${w.cn}，宜居度 ${starsOf(w.rating)}——「${w.verdict}」。档案和手记都写好了，就差你拍板。`);
 }
 
 function settle(w, opt) {
-  for (const [k, v] of Object.entries(opt.fx)) S[k] = Math.max(0, (S[k] || 0) + v);
+  // 赌博型选项先掷骰子：赢了拿满额，输了吃失败结算——结局写进玩家自己的日志。
+  let fx = opt.fx, out = opt.out, gambled = '';
+  if (opt.gamble) {
+    const won = Math.random() < 0.5;
+    fx = won ? opt.fx : opt.failFx;
+    out = won ? opt.out : opt.failOut;
+    gambled = won ? '🎲 赌赢了！' : '🎲 赌输了。';
+  }
+  for (const [k, v] of Object.entries(fx)) S[k] = Math.max(0, (S[k] || 0) + v);
   S.powder = Math.min(100, S.powder); S.fuel = Math.min(140, S.fuel);
+  floatFx(fx);
   if (opt.beacon) { S.beacons += 1; if (!S.beacon) S.beacon = true; }
   if (!S.done.includes(w.key)) S.done.push(w.key);
-  S.journal.push({ no: w.no, cn: w.cn, en: w.en, ly: w.ly, rating: w.rating, verdict: w.verdict, facts: w.facts, diary: w.diary, gift: w.gift, pick: opt.t, outcome: opt.out });
+  S.journal.push({ no: w.no, cn: w.cn, en: w.en, ly: w.ly, rating: w.rating, verdict: w.verdict, facts: w.facts, diary: w.diary, gift: w.gift, pick: opt.t, outcome: (gambled ? gambled : '') + out });
   paintMeters();
   const next = WORLDS.find((x) => !S.done.includes(x.key));
   el('console-title').textContent = `${w.no} · 已写入日志`;
-  el('console-body').innerHTML = `<p class="card-note">📖 <b>航行日志 ${w.no}：</b>${opt.out}</p>
+  el('console-body').innerHTML = `<p class="card-note">📖 <b>航行日志 ${w.no}：</b>${(gambled ? gambled : '') + out}</p>
     <p>收藏柜新增：🎁 ${w.gift}</p>
     <p>${S.done.length === WORLDS.length ? '🎉 六颗星球全部点亮！去生成考察总结报告吧。' : `已探索 ${S.done.length} / 6。下一站推荐：${next ? next.cn : ''}`}</p>`;
   el('console-btns').innerHTML = S.done.length === WORLDS.length
@@ -201,7 +241,7 @@ function settle(w, opt) {
   const rep = el('go-report'); if (rep) rep.onclick = showReport;
   const log = el('go-log'); if (log) log.onclick = showJournal;
   sfx.win();
-  speak(opt.out + (S.done.length === WORLDS.length ? ' 全部点亮啦！本船长宣布：考察完成！' : ''));
+  speak(((gambled ? gambled : '') + out) + (S.done.length === WORLDS.length ? ' 全部点亮啦！本船长宣布：考察完成！' : ''));
 }
 
 const FACE = '<svg viewBox="0 0 120 110" width="50" height="46"><ellipse cx="60" cy="62" rx="46" ry="40" fill="#f7c8d8"/><circle cx="44" cy="60" r="5" fill="#37333f"/><circle cx="76" cy="60" r="5" fill="#37333f"/><ellipse cx="34" cy="72" rx="8" ry="5" fill="#f09bb4"/><ellipse cx="86" cy="72" rx="8" ry="5" fill="#f09bb4"/><path d="M52 74 Q60 81 68 74" stroke="#37333f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
@@ -220,15 +260,40 @@ function showJournal() {
   el('overlay').classList.remove('hide');
 }
 
+// 报告不是固定成绩单：它按玩家这一局真实走过的顺序、做过的决定来生成。
+const optOf = (j) => { const w = WORLDS.find((x) => x.cn === j.cn); return w ? w.options.find((o) => o.t === j.pick) : null; };
+
 function showReport() {
   const best = [...S.journal].sort((a, b) => b.rating - a.rating)[0];
+  const picks = S.journal.map(optOf).filter(Boolean);
+  const risky = picks.filter((o) => o.gamble || (o.fx && o.fx.powder <= -20)).length;
+  const beacons = picks.filter((o) => o.beacon).length;
+  const medals = [];
+  if (S.done.length === WORLDS.length) medals.push(['🌟', '全图点亮', '六颗星球全部写进日志']);
+  if (S.samples >= 10) medals.push(['🧪', '样本大师', `采集样本 ${S.samples} 份`]);
+  if (S.journal.length >= 5) medals.push(['🎁', '收藏家', `收藏柜摆满 ${S.journal.length} 件纪念品`]);
+  if (risky >= 2) medals.push(['🔥', '冒险家', `做了 ${risky} 次高风险决定`]);
+  if (S.fuel >= 30) medals.push(['⛽', '节油船长', `返航时还剩 ${Math.round(S.fuel)} 燃料`]);
+  if (beacons >= 1) medals.push(['🛰', '信标工程师', `立了 ${beacons} 座信标`]);
+  const captainLine = S.done.length < WORLDS.length
+    ? '考察还没走完——报告先写到这里，剩下的星星等我们回来补上。'
+    : risky >= 2
+      ? '船长总结：你比本船长还敢赌，熔岩都敢伸手捞。很好，星辰大海就喜欢这样的人。'
+      : S.fuel >= 30 && S.samples >= 10
+        ? '船长总结：油没见底、样本塞满舱、表亲家也去过了。这一趟，本船长打满分。'
+        : '船长总结：稳扎稳打，点亮了六颗星。糯米糍号的日志写满了，我们回家。';
+  const route = ['地球', ...S.journal.map((j) => j.cn)].join(' → ');
   el('overlay-body').innerHTML = `<h2>🏆 《糯米糍号星际考察总结报告》</h2>
     <p>船长：糯米糍（粉色毛绒团子） · 飞船：糯米糍号 · 出发地：地球</p>
     <div class="summary"><div><b>${S.done.length} / 6</b>已探索星球</div><div><b>${S.ly.toLocaleString('en-US')}</b>总航行（光年）</div><div><b>${S.samples}</b>采集样本</div><div><b>${Math.round(S.dust)}</b>星尘结余</div></div>
-    <table><tr><th>星球</th><th>距离</th><th>宜居度</th><th>船长判语</th></tr>
-    ${S.journal.map((j) => `<tr><td>${j.cn}</td><td>${j.ly} 光年</td><td>${starsOf(j.rating)}</td><td>${j.verdict.replace(/^[★☆]+\s*/, '')}</td></tr>`).join('')}</table>
-    ${best ? `<p class="card-note" style="margin-top:12px">🌟 <b>最宜居推荐：${best.cn}</b>（${starsOf(best.rating)}）——${best.diary}</p>` : ''}
-    <p style="margin-top:10px">数据来源：NASA Exoplanet Archive 与 NASA 公开影像（图片已打包进游戏本地，离线可用）。本报告由糯米糍号自动生成，可截图留念。</p>`;
+    <p class="route-line">🧭 <b>你的航线：</b>${route}</p>
+    <table><tr><th>星球</th><th>距离</th><th>宜居度</th><th>船长判语</th><th>你的决定</th></tr>
+    ${S.journal.map((j) => `<tr><td>${j.cn}</td><td>${j.ly} 光年</td><td>${starsOf(j.rating)}</td><td>${j.verdict.replace(/^[★☆]+\s*/, '')}</td><td>${j.pick}</td></tr>`).join('')}</table>
+    ${best ? `<div class="best-pick">🌟 <b>最宜居推荐 · 船长钦定：${best.cn}</b>（${starsOf(best.rating)}）<br>${best.diary}</div>` : ''}
+    <p class="captain-line">🧑‍🚀 ${captainLine}</p>
+    ${medals.length ? `<h3 class="report-h">🏅 本次远征勋章</h3><div class="medals">${medals.map((m) => `<div class="medal"><b>${m[0]} ${m[1]}</b><small>${m[2]}</small></div>`).join('')}</div>` : ''}
+    ${S.journal.length ? `<h3 class="report-h">🎁 船长收藏柜</h3><div class="shelf">${S.journal.map((j) => `<span>🎁 ${j.gift}<small>${j.cn}</small></span>`).join('')}</div>` : ''}
+    <p style="margin-top:10px">数据来源：NASA Exoplanet Archive 与 NASA 公开影像（图片已打包进游戏本地，离线可用）。本报告按你这一局的航线与决定生成，可截图留念。</p>`;
   el('overlay').classList.remove('hide');
 }
 
