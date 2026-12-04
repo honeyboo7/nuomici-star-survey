@@ -34,6 +34,7 @@
       <button class="tab" data-view="report">🏆 考察报告</button>
       <div class="readout"><label>总航程 TOTAL</label><b><span id="m-ly">0</span> 光年</b></div>
       <div class="readout"><label>航线规划 ROUTE</label><b id="m-route">—</b><small id="m-route-note">在星图上点选星球，这里会算出整条航线的总油耗</small></div>
+      <div class="readout"><label>紧急转换 EMERGENCY</label><button id="convert-btn">⚡ 10 星尘 → 4 燃料</button><small>星尘换燃料，永不锁死</small></div>
       <div id="cabinet"><h3>🧺 船长收藏柜</h3><div id="cabinet-items"><span class="none">还没有纪念品，去探索吧</span></div></div>
     </aside>
 
@@ -48,7 +49,7 @@
         <div id="starmap" class="hide">
           <svg id="route-svg" viewBox="0 0 1000 560" preserveAspectRatio="none"></svg>
           <div id="map-nodes"></div>
-          <div id="map-tip">点一颗星球跃迁 · 线上数字是燃料消耗 · 🔒 的星球只露一条模糊线索</div>
+          <div id="map-tip">点任意一颗星球就能跃迁，没有固定路线 · 薄荷绿线是你飞过的航迹 · 每颗星的油耗标在节点上</div>
         </div>
 
         <div id="scanfx" class="hide">
