@@ -1,0 +1,121 @@
+/* 糯米糍号视觉规范：低饱和复古科幻。樱花粉+奶油粉做舱体相框，深空蓝做屏幕，
+   舱体面板只占画面边缘，中间整片留给舷窗与 NASA 实景。 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sakura: #ecc9d6; --sakura-deep: #cf92ab; --cream: #fff8ee; --shell: #f4e8d8;
+  --ink: #37333f; --deep: #0f1626; --deep2: #1b2742; --gold: #ffce8a; --mint: #a5dcba;
+}
+html, body { height: 100%; }
+body { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background: #2a2029; color: var(--ink); overflow: hidden; }
+button { font: inherit; cursor: pointer; }
+.hide { display: none !important; }
+#sr-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#frame { width: 100vw; height: 100vh; max-width: 177.78vh; margin: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; background: linear-gradient(180deg, var(--shell), #e7d3bf); }
+
+/* —— 顶部资源仪表 —— */
+#topbar { display: flex; align-items: stretch; gap: 12px; background: linear-gradient(180deg, #fffdf7, #f2e4d2); border: 3px solid #d9b9a5; border-radius: 18px; padding: 8px 14px; box-shadow: 0 3px 0 #c8a58d; }
+#brand { display: flex; align-items: center; gap: 10px; min-width: 196px; }
+#brand .rocket { font-size: 32px; }
+#brand h1 { font-size: 25px; letter-spacing: 3px; color: #8a4a65; }
+#brand small { display: block; font-size: 9.5px; letter-spacing: 1.4px; color: #9a7a63; }
+#meters { flex: 1; display: flex; gap: 9px; align-items: center; }
+.meter { flex: 1; min-width: 92px; background: var(--deep); border-radius: 12px; padding: 6px 10px; color: #f3e8f0; }
+.meter label { display: block; font-size: 10px; color: #aebadd; }
+.meter b { font-size: 19px; color: var(--gold); font-weight: 800; }
+.meter .track { height: 5px; margin-top: 3px; border-radius: 3px; background: #2d3a5c; overflow: hidden; }
+.meter .track i { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #f0aac2, var(--gold)); transition: width .45s ease; }
+#goal { max-width: 238px; background: #fdeef4; border: 2px dashed var(--sakura-deep); border-radius: 12px; padding: 6px 10px; }
+#goal label { font-size: 10px; letter-spacing: 1px; color: #a2577a; }
+#goal p { font-size: 12.5px; font-weight: 700; line-height: 1.45; }
+
+/* —— 中部驾驶舱 —— */
+#deck { flex: 1; display: flex; gap: 10px; min-height: 0; }
+.rail { width: 168px; flex: none; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(180deg, #fbf3e5, #efdec9); border: 3px solid #d9b9a5; border-radius: 18px; padding: 10px; }
+.rail h2 { font-size: 12.5px; letter-spacing: 2px; color: #8a4a65; }
+.tab { text-align: left; font-weight: 700; padding: 8px 10px; border-radius: 12px; border: 2px solid #cfa08e; background: var(--cream); color: var(--ink); }
+.tab:hover { background: #ffedf3; }
+.tab.on { background: #f6c6d6; border-color: #c67d9c; }
+.readout { background: var(--deep); color: #f3e8f0; border-radius: 12px; padding: 8px 10px; }
+.readout label { display: block; font-size: 10px; color: #aebadd; }
+.readout b { color: var(--gold); font-size: 16px; }
+.readout small { display: block; color: #93a5cc; font-size: 10px; margin-top: 2px; line-height: 1.5; }
+#cabinet { margin-top: auto; background: #fffaf0; border: 2px solid #e4cbae; border-radius: 12px; padding: 8px; min-height: 84px; }
+#cabinet h3 { font-size: 12px; color: #97755d; margin-bottom: 4px; }
+#cabinet span { display: block; font-size: 12px; padding: 1.5px 0; }
+#cabinet .none { color: #b39b84; }
+
+/* 舷窗 */
+#window-wrap { flex: 1; position: relative; min-width: 0; }
+#window { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; border: 5px solid #c9a48d; background: var(--deep); box-shadow: inset 0 0 70px rgba(0,0,0,.6); }
+#window > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, rgba(255,255,255,.15), transparent 34%, transparent 72%, rgba(255,255,255,.06)); }
+#lines { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 2px, transparent 2px 5px); }
+#dust { position: absolute; inset: 0; pointer-events: none; }
+#dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #ffe9f3; opacity: .75; animation: float linear infinite; }
+@keyframes float { from { transform: translateX(0); } to { transform: translateX(-52px); } }
+#banner { position: absolute; top: 14px; left: 16px; background: rgba(13,19,34,.8); border: 1px solid #5d7099; border-radius: 14px; padding: 8px 14px; color: #fdf3e6; }
+#banner h2 { font-size: 22px; letter-spacing: 1px; }
+#banner p { font-size: 11px; color: #b7c3e0; margin-top: 2px; }
+#warpfx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(9,13,25,.5); color: var(--gold); font-size: 32px; letter-spacing: 6px; animation: blink .38s infinite alternate; }
+@keyframes blink { from { opacity: .55; } to { opacity: 1; } }
+
+/* 船长 */
+#captain { position: absolute; right: 10px; bottom: 8px; z-index: 6; display: flex; align-items: flex-end; gap: 8px; }
+#bubble { max-width: 296px; background: #fffaf0; border: 3px solid var(--sakura-deep); border-radius: 16px 16px 4px 16px; padding: 9px 12px; font-size: 13.5px; line-height: 1.55; box-shadow: 0 4px 14px rgba(60,30,40,.28); }
+
+/* 星图层 */
+#starmap { position: absolute; inset: 0; background: radial-gradient(ellipse at 32% 38%, #1d2a4a 0%, #0c1220 72%); }
+#starmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#starmap svg line { stroke: #8093ba; stroke-width: 2; stroke-dasharray: 7 6; opacity: .65; }
+#starmap svg text { fill: var(--gold); font-size: 17px; font-weight: 700; }
+.planet-dot { position: absolute; transform: translate(-50%, -50%); width: 122px; background: none; border: none; color: #fdf3e6; text-align: center; }
+.planet-dot .orb { display: block; width: 33px; height: 33px; margin: 0 auto 3px; border-radius: 50%; border: 3px solid #ffe2ed; box-shadow: 0 0 17px 4px rgba(255,190,215,.55); }
+.planet-dot b { font-size: 13.5px; text-shadow: 0 1px 3px #000; }
+.planet-dot small { display: block; font-size: 10.5px; color: #c7d2ea; text-shadow: 0 1px 3px #000; line-height: 1.4; }
+.planet-dot.done .orb { box-shadow: 0 0 20px 7px rgba(165,220,186,.85); }
+#map-tip { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(13,19,34,.88); color: #ead9c4; font-size: 12.5px; padding: 6px 14px; border-radius: 999px; }
+
+/* 扫描层 */
+#scanfx { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(9,13,25,.38); color: #ffe9f2; }
+#scanfx .ring { width: 168px; height: 168px; border-radius: 50%; border: 4px solid rgba(255,206,138,.92); border-top-color: transparent; animation: spin 1s linear infinite; box-shadow: 0 0 32px rgba(255,206,138,.5), inset 0 0 32px rgba(255,206,138,.3); }
+@keyframes spin { to { transform: rotate(360deg); } }
+#scanfx p { font-size: 19px; letter-spacing: 2px; text-shadow: 0 2px 6px #000; }
+#scanfx .pbar { width: 300px; height: 12px; border-radius: 6px; background: #2d3a5c; overflow: hidden; }
+#scanfx .pbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f0aac2, var(--gold)); transition: width .18s; }
+
+/* 右侧控制台 */
+#console { width: 302px; }
+#console-body { flex: 1; overflow-y: auto; font-size: 13.5px; line-height: 1.65; }
+#console-body .row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed #dec6ab; }
+#console-body .row b { text-align: right; }
+#console-body .card-note { background: #fff3df; border-left: 4px solid var(--gold); border-radius: 0 10px 10px 0; padding: 7px 9px; margin-top: 7px; }
+#console-body .card-risk { background: #fdeef3; border-left: 4px solid var(--sakura-deep); border-radius: 0 10px 10px 0; padding: 7px 9px; margin-top: 7px; }
+#console-body .big-stars { font-size: 23px; color: #e79e35; letter-spacing: 3px; animation: pop .5s; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+#console-body .pill { display: inline-block; background: #f6c6d6; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 700; margin: 5px 0; }
+#console-btns { display: flex; flex-direction: column; gap: 8px; }
+#console-btns button { padding: 10px; border-radius: 12px; border: 2px solid #cfa08e; background: var(--cream); font-weight: 700; color: var(--ink); }
+#console-btns button:hover { background: #ffedf3; }
+#console-btns button.main { background: #f6c6d6; border-color: #c67d9c; font-size: 15px; }
+#console-btns button small { display: block; font-weight: 400; color: #8a6a55; margin-top: 2px; }
+#console-btns button.pick { text-align: left; }
+
+/* 底部日志条 + 全屏页 */
+#ticker { display: flex; align-items: center; gap: 14px; min-height: 50px; background: var(--deep); color: #e9e1cf; border-radius: 16px; padding: 8px 14px; }
+#ticker h2 { font-size: 13px; color: var(--gold); white-space: nowrap; }
+#ticker div { font-size: 13.5px; }
+#overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(22,15,24,.66); }
+#overlay .page { position: relative; width: min(1050px, 94vw); max-height: 92vh; overflow-y: auto; background: #fdf8ee; border: 4px solid #d9b9a5; border-radius: 22px; padding: 22px 26px; }
+#overlay h2 { color: #8a4a65; margin-bottom: 10px; }
+#overlay-close { position: absolute; top: 14px; right: 16px; padding: 7px 10px; border-radius: 12px; border: 2px solid #cfa08e; background: var(--cream); font-weight: 700; }
+.entry { display: flex; gap: 14px; background: #fff; border: 2px solid #ecd8c1; border-radius: 16px; padding: 13px 16px; margin-bottom: 12px; }
+.entry .face { flex: none; }
+.entry h3 { font-size: 16.5px; }
+.entry .meta { color: #97755d; font-size: 12px; }
+.entry p { font-size: 13.5px; line-height: 1.6; margin-top: 4px; }
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+.summary div { background: var(--deep); color: #f3e8f0; border-radius: 14px; padding: 12px; text-align: center; }
+.summary b { display: block; font-size: 23px; color: var(--gold); }
+#overlay table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#overlay td, #overlay th { border-bottom: 1px solid #ecd8c1; padding: 6px 8px; text-align: left; }
