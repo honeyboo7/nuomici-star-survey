@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>糯米糍号 · Nuomici Star Survey — 太空探索游戏</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="frame">
+  <!-- 顶部仪表：船名 + 四项资源 + 当前目标 -->
+  <header id="topbar">
+    <div id="brand">
+      <span class="rocket">🚀</span>
+      <div><h1>糯米糍号</h1><small>NUOMICI STAR SURVEY · 深空考察</small></div>
+    </div>
+    <div id="meters">
+      <div class="meter"><label>⛽ 燃料 FUEL</label><b id="m-fuel">110</b><div class="track"><i id="m-fuel-bar"></i></div></div>
+      <div class="meter"><label>🛡 防粘粉护盾</label><b id="m-powder">100</b><div class="track"><i id="m-powder-bar"></i></div></div>
+      <div class="meter"><label>✨ 星尘 DUST</label><b id="m-dust">15</b></div>
+      <div class="meter"><label>🧪 样本 SAMPLES</label><b id="m-samples">0</b></div>
+      <div class="meter"><label>📍 已探索</label><b id="m-visited">0 / 6</b></div>
+    </div>
+    <div id="goal"><label>当前目标 OBJECTIVE</label><p id="goal-text">打开星图，前往比邻星 b</p></div>
+  </header>
+
+  <main id="deck">
+    <!-- 左轨：导航 + 航程读数 + 船长收藏柜 -->
+    <aside class="rail">
+      <h2>导航 NAV</h2>
+      <button class="tab on" data-view="deck">🛰 驾驶舱</button>
+      <button class="tab" data-view="map">🗺 星图 · 航线</button>
+      <button class="tab" data-view="log">📖 航行日志</button>
+      <button class="tab" data-view="report">🏆 考察报告</button>
+      <div class="readout"><label>总航程 TOTAL</label><b><span id="m-ly">0</span> 光年</b></div>
+      <div class="readout"><label>航线规划 ROUTE</label><b id="m-route">—</b><small id="m-route-note">在星图上点选星球，这里会算出整条航线的总油耗</small></div>
+      <div id="cabinet"><h3>🧺 船长收藏柜</h3><div id="cabinet-items"><span class="none">还没有纪念品，去探索吧</span></div></div>
+    </aside>
+
+    <!-- 中央舷窗：宇宙是画，舱是相框 -->
+    <section id="window-wrap">
+      <div id="window">
+        <img id="view-img" src="./assets/earth.jpg" alt="舷窗外的宇宙（NASA 公开影像，已打包本地）">
+        <div id="glare"></div><div id="lines"></div><div id="dust"></div>
+        <div id="warpfx" class="hide">✦ 跃 迁 中 ✦</div>
+        <div id="banner"><h2 id="place-title">地球 · 出发港</h2><p id="place-note">舷窗实景：NASA 公开影像（本地离线包，零网络请求）</p></div>
+
+        <div id="starmap" class="hide">
+          <svg id="route-svg" viewBox="0 0 1000 560" preserveAspectRatio="none"></svg>
+          <div id="map-nodes"></div>
+          <div id="map-tip">点一颗星球跃迁 · 线上数字是燃料消耗 · 🔒 的星球只露一条模糊线索</div>
+        </div>
+
+        <div id="scanfx" class="hide">
+          <div class="ring"></div>
+          <p id="scan-text">正在扫描…</p>
+          <div class="pbar"><i id="scan-fill"></i></div>
+        </div>
+      </div>
+
+      <!-- 船长糯米糍：粉色毛绒团子，贴纸风 -->
+      <div id="captain">
+        <svg viewBox="0 0 120 110" width="102" height="94" role="img" aria-label="船长糯米糍">
+          <ellipse cx="60" cy="63" rx="46" ry="39" fill="#f7c8d8"/>
+          <ellipse cx="33" cy="35" rx="13" ry="12" fill="#f7c8d8"/><ellipse cx="87" cy="35" rx="13" ry="12" fill="#f7c8d8"/>
+          <circle cx="33" cy="35" r="6" fill="#ef9fbc"/><circle cx="87" cy="35" r="6" fill="#ef9fbc"/>
+          <circle cx="44" cy="61" r="5" fill="#37333f"/><circle cx="76" cy="61" r="5" fill="#37333f"/>
+          <circle cx="46" cy="59" r="1.8" fill="#fff"/><circle cx="78" cy="59" r="1.8" fill="#fff"/>
+          <ellipse cx="33" cy="73" rx="8" ry="5" fill="#f09bb4"/><ellipse cx="87" cy="73" rx="8" ry="5" fill="#f09bb4"/>
+          <path d="M52 75 Q60 82 68 75" stroke="#37333f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M37 27 L60 10 L83 27 L75 31 L60 20 L45 31 Z" fill="#fff8ee" stroke="#e3aec2" stroke-width="2"/>
+        </svg>
+        <div id="bubble">船员你好，我是船长糯米糍！窗外就是地球出发港——点开星图，我们去点亮第一颗星球。</div>
+      </div>
+    </section>
+
+    <!-- 右轨：上下文控制台 -->
+    <aside class="rail" id="console">
+      <h2 id="console-title">任务简报</h2>
+      <div id="console-body"></div>
+      <div id="console-btns"></div>
+    </aside>
+  </main>
+
+  <!-- 底部：最新一条航行日志 -->
+  <footer id="ticker"><h2>📖 最新日志</h2><div id="ticker-text">尚未起航。在星图上选一颗星球，开始糯米糍号的第一次跃迁。</div></footer>
+
+  <!-- 全屏页：完整日志 / 总结报告 -->
+  <section id="overlay" class="hide">
+    <div class="page"><button id="overlay-close">✕ 关闭</button><div id="overlay-body"></div></div>
+  </section>
+</div>
+<p id="sr-status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
