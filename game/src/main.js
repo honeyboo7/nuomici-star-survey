@@ -258,7 +258,8 @@ el('dust').innerHTML = Array.from({ length: 26 }, (_, i) =>
 
 // —— 截图 staging：用真实游戏状态摆出四张评审截图（?shot=cockpit|map|scan|report）——
 function stage(name) {
-  if (name === 'map') { briefing(); showMap(); }
+  if (name === 'cockpit') { lookAt(null); briefing(); speak('船长糯米糍就位！六颗真实系外行星在星图上等着被点亮，先看简报，再出发。'); }
+  else if (name === 'map') { briefing(); showMap(); }
   else if (name === 'scan') {
     const a = world('proxima'); const b = world('trappist'); const c = world('cancri');
     S.fuel = 66; S.powder = 78; S.dust = 41; S.samples = 3; S.ly = 43.7;
