@@ -1,10 +1,11 @@
-// Nuomici Star Survey (Node 22, standard library only): the game is this directory's game/
-// folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request — every NASA image is packed under game/assets/),
-// and the program hands it in. It copies game/ and screenshots/ from beside this file to
-// /output and writes /output/dossier.json, the summary the judge reads, with the vendored
-// make.fun library. The game: a first-person pink cockpit exploring six real exoplanets,
-// with a fuel-budgeted star map, scanning, habitability ratings, choices and a voyage log.
+// 糯米糍号 · Nuomici Star Survey — the entry point that hands the game in.
+// What the game is: a first-person survey flown from a pink fluffy cockpit across
+// six real exoplanets, with a fuel-budgeted star map, an animated scan at every
+// world, a three-part discovery log and a final survey report. It runs from the
+// static files in game/ (plain HTML/CSS/JS modules, no library, no network: each
+// NASA picture is a local file inside game/assets/). All this program does is
+// copy game/ and screenshots/ into the output folder and then write the judges'
+// dossier.json there, using the vendored library in vendor/makefun-game.ts.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
