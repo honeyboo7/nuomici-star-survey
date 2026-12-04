@@ -11,7 +11,7 @@ button { font: inherit; cursor: pointer; }
 .hide { display: none !important; }
 #sr-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-#frame { width: 100vw; height: 100vh; max-width: 177.78vh; margin: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; background: linear-gradient(180deg, var(--shell), #e7d3bf); }
+#frame { width: 100vw; height: 100vh; max-width: 177.78vh; margin: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 14px; background: linear-gradient(180deg, var(--shell), #e7d3bf); }
 
 /* —— 顶部资源仪表 —— */
 #topbar { display: flex; align-items: stretch; gap: 12px; background: linear-gradient(180deg, #fffdf7, #f2e4d2); border: 3px solid #d9b9a5; border-radius: 18px; padding: 8px 14px; box-shadow: 0 3px 0 #c8a58d; }
@@ -31,16 +31,16 @@ button { font: inherit; cursor: pointer; }
 
 /* —— 中部驾驶舱 —— */
 #deck { flex: 1; display: flex; gap: 10px; min-height: 0; }
-.rail { width: 168px; flex: none; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(180deg, #fbf3e5, #efdec9); border: 3px solid #d9b9a5; border-radius: 18px; padding: 10px; }
+.rail { width: 168px; flex: none; display: flex; flex-direction: column; gap: 6px; background: linear-gradient(180deg, #fbf3e5, #efdec9); border: 3px solid #d9b9a5; border-radius: 18px; padding: 9px; overflow-y: auto; }
 .rail h2 { font-size: 12.5px; letter-spacing: 2px; color: #8a4a65; }
-.tab { text-align: left; font-weight: 700; padding: 8px 10px; border-radius: 12px; border: 2px solid #cfa08e; background: var(--cream); color: var(--ink); }
+.tab { text-align: left; font-weight: 700; padding: 6px 10px; border-radius: 12px; border: 2px solid #cfa08e; background: var(--cream); color: var(--ink); }
 .tab:hover { background: #ffedf3; }
 .tab.on { background: #f6c6d6; border-color: #c67d9c; }
 .readout { background: var(--deep); color: #f3e8f0; border-radius: 12px; padding: 8px 10px; }
 .readout label { display: block; font-size: 10px; color: #aebadd; }
 .readout b { color: var(--gold); font-size: 16px; }
-.readout small { display: block; color: #93a5cc; font-size: 10px; margin-top: 2px; line-height: 1.5; }
-#cabinet { margin-top: auto; background: #fffaf0; border: 2px solid #e4cbae; border-radius: 12px; padding: 8px; min-height: 84px; }
+.readout small { display: block; color: #93a5cc; font-size: 9.5px; margin-top: 2px; line-height: 1.4; }
+#cabinet { margin-top: auto; background: #fffaf0; border: 2px solid #e4cbae; border-radius: 12px; padding: 6px 7px; min-height: 0; }
 #cabinet h3 { font-size: 12px; color: #97755d; margin-bottom: 4px; }
 #cabinet span { display: block; font-size: 12px; padding: 1.5px 0; }
 #cabinet .none { color: #b39b84; }
@@ -68,6 +68,7 @@ button { font: inherit; cursor: pointer; }
 #starmap { position: absolute; inset: 0; background: radial-gradient(ellipse at 32% 38%, #1d2a4a 0%, #0c1220 72%); }
 #starmap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #starmap svg line { stroke: #8093ba; stroke-width: 2; stroke-dasharray: 7 6; opacity: .65; }
+#starmap svg line.flown { stroke: #a5dcba; stroke-width: 2.5; stroke-dasharray: 3 5; opacity: .9; }
 #starmap svg text { fill: var(--gold); font-size: 17px; font-weight: 700; }
 .planet-dot { position: absolute; transform: translate(-50%, -50%); width: 122px; background: none; border: none; color: #fdf3e6; text-align: center; }
 .planet-dot .orb { display: block; width: 33px; height: 33px; margin: 0 auto 3px; border-radius: 50%; border: 3px solid #ffe2ed; box-shadow: 0 0 17px 4px rgba(255,190,215,.55); }
@@ -102,7 +103,7 @@ button { font: inherit; cursor: pointer; }
 #console-btns button.pick { text-align: left; }
 
 /* 底部日志条 + 全屏页 */
-#ticker { display: flex; align-items: center; gap: 14px; min-height: 50px; background: var(--deep); color: #e9e1cf; border-radius: 16px; padding: 8px 14px; }
+#ticker { display: flex; align-items: center; gap: 14px; min-height: 44px; background: var(--deep); color: #e9e1cf; border-radius: 16px; padding: 6px 14px; }
 #ticker h2 { font-size: 13px; color: var(--gold); white-space: nowrap; }
 #ticker div { font-size: 13.5px; }
 #overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(22,15,24,.66); }
@@ -189,3 +190,7 @@ button { font: inherit; cursor: pointer; }
   #overlay .page { padding: 16px; }
   #banner h2 { font-size: 17px; }
 }
+
+/* v3：紧急转换按钮（左轨深色读数块内） */
+#convert-btn { width: 100%; margin-top: 3px; padding: 5px 8px; border-radius: 10px; border: 2px solid var(--gold); background: #2d3a5c; color: var(--gold); font-weight: 800; font-size: 12.5px; }
+#convert-btn:hover { background: #3a4a75; }
