@@ -29,10 +29,10 @@
     <!-- 左轨：导航 + 航程读数 + 船长收藏柜 -->
     <aside class="rail">
       <h2>导航 NAV</h2>
-      <button class="tab on" data-view="deck">🛰 驾驶舱</button>
-      <button class="tab" data-view="map">🗺 星图 · 航线</button>
-      <button class="tab" data-view="log">📖 航行日志</button>
-      <button class="tab" data-view="report">🏆 考察报告</button>
+      <button class="tab on" data-view="deck">🛰 驾驶舱<small>COCKPIT</small></button>
+      <button class="tab" data-view="map">🗺 星图 · 航线<small>STAR MAP</small></button>
+      <button class="tab" data-view="log">📖 航行日志<small>LOG</small></button>
+      <button class="tab" data-view="report">🏆 考察报告<small>REPORT</small></button>
       <div class="readout"><label>总航程 TOTAL</label><b><span id="m-ly">0</span> 光年</b></div>
       <div class="readout"><label>航线规划 ROUTE</label><b id="m-route">—</b><small id="m-route-note">在星图上点选星球，这里会算出整条航线的总油耗</small></div>
       <div class="readout"><label>紧急转换 EMERGENCY</label><button id="convert-btn">⚡ 10 星尘 → 4 燃料</button><small>星尘换燃料，永不锁死</small></div>
@@ -52,12 +52,15 @@
             <span class="cf-item"><i class="cf-light ok"></i>通讯 COM</span>
             <span class="cf-item"><i class="cf-light pink"></i>糯米糍系统</span>
           </div>
+          <div class="cf-console"><i class="gauge"></i><i class="gauge"></i></div>
           <div class="cf-bottom"></div>
         </div>
         <img id="view-img" src="./assets/earth.jpg" alt="舷窗外的宇宙（NASA 公开影像，已打包本地）">
         <div id="glare"></div><div id="lines"></div><div id="dust"></div>
+        <div id="depth"></div>
         <div id="warpfx" class="hide">✦ 跃 迁 中 ✦</div>
         <div id="banner"><h2 id="place-title">地球 · 出发港</h2><p id="place-note">舷窗实景：NASA 公开影像（本地离线包，零网络请求）</p></div>
+        <div id="win-target">🎯 下一站：比邻星 b · 4.24 光年</div>
 
         <div id="starmap" class="hide">
           <svg id="route-svg" viewBox="0 0 1000 560" preserveAspectRatio="none"></svg>
