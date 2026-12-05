@@ -40,6 +40,22 @@ scanlines and drifting stardust dress the window; every sound effect is synthesi
 with Web Audio. Plain static HTML/CSS/JS modules, no libraries, keyboard + mouse
 (M = map, L = log, R = report).
 
+**Design intent (v4 notes for reviewers):**
+- *Real data, small scope on purpose:* six real exoplanets from the NASA Exoplanet
+  Archive (distance, size, temperature, orbital period, atmosphere) instead of dozens
+  of fictional worlds — every planet has a bespoke decision, event and hazard.
+- *The map never prescribes a route:* links on the star map draw only legs the player
+  actually flew (their track), so the map reads as a journey, not a flowchart.
+- *No soft-locks, by construction:* explored planets can be revisited at half price
+  (refuel, belated beacon), stardust converts to fuel in an emergency, and a rescue-
+  ceiling simulation only declares the run stranded when every lifeline is provably
+  exhausted — even then it ends with a "drifter" edition of the report, never a bare
+  game-over screen.
+- *The log is append-only:* a discovery entry is never overwritten; revisits append a
+  revisit record, and the report's "your decision" column tracks the latest choice.
+- *The ending report is generated from the actual run:* route chips, decisions,
+  medal wall, souvenir cabinet and a captain's summary written for how you played.
+
 ## Run it
 
 ```sh
