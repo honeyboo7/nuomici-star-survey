@@ -194,3 +194,58 @@ button { font: inherit; cursor: pointer; }
 /* v3：紧急转换按钮（左轨深色读数块内） */
 #convert-btn { width: 100%; margin-top: 3px; padding: 5px 8px; border-radius: 10px; border: 2px solid var(--gold); background: #2d3a5c; color: var(--gold); font-weight: 800; font-size: 12.5px; }
 #convert-btn:hover { background: #3a4a75; }
+
+/* ===== v4：驾驶舱舱内框架（纯装饰层，不拦截点击） ===== */
+#cockpit-frame{position:absolute;inset:0;z-index:5;pointer-events:none}
+.cf-side{position:absolute;top:0;bottom:0;width:26px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 30px, rgba(214,90,140,.20) 30px 32px),
+    linear-gradient(90deg, rgba(255,205,228,.75), rgba(255,240,247,.25) 65%, transparent)}
+.cf-side.right{right:0;transform:scaleX(-1)}
+.cf-side.left{left:0}
+.cf-top{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:13px;white-space:nowrap;
+  background:rgba(59,26,48,.55);border:1px solid rgba(255,214,232,.55);border-radius:999px;
+  padding:4px 14px;font-size:10px;color:#ffe3f0;letter-spacing:.4px}
+.cf-light{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.cf-light.ok{background:#7fe3b1;box-shadow:0 0 6px #7fe3b1}
+.cf-light.warn{background:#ffd166;box-shadow:0 0 6px #ffd166}
+.cf-light.pink{background:#ff8fbe;box-shadow:0 0 7px #ff8fbe;animation:cfblink 2.4s ease-in-out infinite}
+@keyframes cfblink{0%,100%{opacity:1}50%{opacity:.45}}
+.cf-bottom{position:absolute;left:0;right:0;bottom:0;height:16px;
+  background:
+    radial-gradient(circle at 14px 8px, rgba(214,90,140,.5) 2px, transparent 2.8px) 0 0/52px 16px repeat-x,
+    linear-gradient(0deg, rgba(255,205,228,.55), transparent)}
+/* 船长放大：视觉主体 */
+#captain svg{width:132px}
+#cap-plate{font-size:11px;padding:3px 12px}
+/* 目标栏探索进度点 */
+.goal-prog{display:inline-flex;gap:4px;margin-left:6px;vertical-align:-1px}
+.goal-prog i{width:9px;height:9px;border-radius:50%;border:1.5px solid #d65a8c;display:inline-block}
+.goal-prog i.on{background:#7bc47f;border-color:#4c9950}
+.stat-strip{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 2px}
+.stat-strip span{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:700;color:var(--ink)}
+
+/* ===== v4：星图状态拉满 ===== */
+#starmap svg line.flown{stroke-width:4.5;opacity:1}
+.planet-dot.target .orb{border-color:#ffd166;box-shadow:0 0 0 4px rgba(255,209,102,.45),0 0 24px 9px rgba(255,209,102,.65);animation:targetpulse 1.5s ease-in-out infinite}
+@keyframes targetpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.planet-dot.target b{color:#ffe9a8}
+.planet-dot.target small{color:#ffe9a8;font-weight:700}
+.planet-dot small{font-size:11px}
+
+/* ===== v4：扫描页数据密度 ===== */
+.nasa-badge{background:linear-gradient(90deg,#ffe3ef,#fff3e0);border:1.5px solid var(--pink-deep);border-radius:9px;
+  padding:4px 9px;font-size:11px;font-weight:800;color:#a03d68;margin-bottom:7px;text-align:center}
+.data-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:7px 0 2px}
+.data-grid div{background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:4px 7px}
+.data-grid span{display:block;font-size:9.5px;color:var(--sub);font-weight:700}
+.data-grid b{font-size:12px}
+.risk-tag{font-style:normal;background:#e4572e;color:#fff;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800;margin-left:6px;vertical-align:2px}
+
+/* ===== v4：报告页仪式感 ===== */
+.summary b{font-size:26px}
+.route-chip{background:#ffe3ef;border:1.5px solid var(--pink-deep);border-radius:999px;padding:1px 9px;font-weight:800;color:#a03d68;white-space:nowrap}
+.route-arrow{margin:0 3px;color:var(--sub);font-weight:900}
+.route-line{line-height:2}
+#music-btn{background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit}
+#music-btn.on{background:#ffe3ef;border-color:var(--pink-deep);color:#a03d68}

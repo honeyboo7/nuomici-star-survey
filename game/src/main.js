@@ -3,7 +3,7 @@
 // 评星不是装饰：高评星多给星尘，TRAPPIST-1e 的信标让后续航程打八折，熔岩星近轨会咬护盾，
 // K2-18 b 是补给站，样本攒够 5 份才能校准去开普勒-452b 的远距跃迁。
 import { WORLDS, FLEET_START, starsOf } from './data.js';
-import { sfx } from './audio.js';
+import { sfx, music } from './audio.js';
 
 const el = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -92,6 +92,7 @@ function briefing() {
   el('console-title').textContent = '任务简报';
   el('console-body').innerHTML = `
     <p>从地球出发，点亮 <b>6 颗真实系外行星</b>。玩法一句话：看星图 → 算油 → 跃迁 → 扫描 → 写日志 → 做决定。</p>
+    <div class="stat-strip"><span>🌍 6 颗真实行星</span><span>🛣 最远 1,400 光年</span><span>🔭 数据源 NASA Exoplanet Archive</span><span>📴 全离线 · 零网络请求</span></div>
     <div class="row"><span>航线</span><b>完全自由选星（推荐先近后远）</b></div>
     <div class="row"><span>终局</span><b>S 级 · 开普勒-452b（1400 光年）</b></div>
     <div class="row"><span>解锁</span><b>样本 ≥ 5 才能校准远距跃迁</b></div>
@@ -119,14 +120,17 @@ function showMap() {
     const a = ptOf[seq[i]]; const b = ptOf[seq[i + 1]];
     if (a && b) svg.innerHTML += `<line class="flown" x1="${a.x * 10}" y1="${a.y * 5.6}" x2="${b.x * 10}" y2="${b.y * 5.6}"/>`;
   }
+  // 下一站推荐：够得着、还没去过的星球里油耗最低的那颗，给它金色脉冲圈当视觉锚点
+  const nextTarget = WORLDS.filter((w) => !S.done.includes(w.key) && canGo(w))
+    .sort((a, b) => price(a) - price(b))[0];
   for (const w of WORLDS) {
     const btn = document.createElement('button');
     const visited = S.done.includes(w.key); const locked = !canGo(w);
-    btn.className = 'planet-dot' + (visited ? ' done' : locked ? ' locked' : ' fresh');
+    btn.className = 'planet-dot' + (visited ? ' done' : locked ? ' locked' : ' fresh') + (nextTarget && w.key === nextTarget.key ? ' target' : '');
     btn.style.left = w.pos[0] + '%'; btn.style.top = w.pos[1] + '%';
     btn.innerHTML = `<span class="orb" style="background:${visited ? '#a5dcba' : locked ? '#54678c' : '#f0aac2'}">${visited ? '✓' : locked ? '🔒' : ''}</span>` +
       `<b>${visited || !locked ? w.cn : '🔒 未知星球'}</b>` +
-      `<small>${visited ? '✅ 已探索 · 可半价回访 ⛽' + tripPrice(w) : locked ? w.hint + `（需样本 ${w.need}）` : w.hint + ' · ⛽' + price(w) + ' · ' + w.danger.split(' · ')[0]}</small>`;
+      `<small>${visited ? '✅ 已探索 · 可半价回访 ⛽' + tripPrice(w) : locked ? w.hint + `（需样本 ${w.need}）` : (nextTarget && w.key === nextTarget.key ? '🎯 下一站推荐 · ' : '') + w.hint + ' · ⛽' + price(w) + ' · ' + w.danger.split(' · ')[0]}</small>`;
     btn.onclick = () => fly(w);
     nodes.appendChild(btn);
   }
@@ -255,20 +259,25 @@ function runScan(w) {
 function unveil(w) {
   el('console-title').textContent = `${w.no} · 扫描结果`;
   el('console-body').innerHTML = `
+    <div class="nasa-badge">🌍 真实系外行星 · 数据源 NASA Exoplanet Archive · ${w.en}</div>
     <div class="big-stars">${starsOf(w.rating)}</div><span class="pill">${w.verdict.replace(/^[★☆]+\s*/, '')}</span>
-    <div class="row"><span>距离</span><b>${w.ly} 光年</b></div>
-    <div class="row"><span>大小</span><b>${w.size}</b></div>
-    <div class="row"><span>温度</span><b>${w.temp}</b></div>
-    <div class="row"><span>公转周期</span><b>${w.orbit}</b></div>
-    <div class="row"><span>大气</span><b>${w.air}</b></div>
-    <div class="row"><span>危险度</span><b>${w.danger}</b></div>
+    <div class="data-grid">
+      <div><span>距离</span><b>${w.ly} 光年</b></div>
+      <div><span>大小</span><b>${w.size}</b></div>
+      <div><span>温度</span><b>${w.temp}</b></div>
+      <div><span>公转周期</span><b>${w.orbit}</b></div>
+      <div><span>大气</span><b>${w.air}</b></div>
+      <div><span>危险度</span><b>${w.danger}</b></div>
+    </div>
     <p style="margin-top:7px"><b>客观档案：</b>${w.facts}</p>
     <p class="card-note">🧑‍🚀 <b>船长手记：</b>${w.diary}</p>
     <p class="card-event">📡 <b>特殊事件：</b>${w.event}</p>
     <p class="card-risk">⚠ ${w.hazard}</p>
     <p style="margin-top:7px"><b>轮到你做决定：</b>每颗星球的选项都不一样，收益和代价都写在按钮上。红框的是高风险选项，得失都标出来了。</p>`;
-  el('console-btns').innerHTML = w.options.map((o, i) =>
-    `<button class="pick${o.gamble || (o.fx && o.fx.powder <= -20) ? ' risky' : ''}" data-pick="${i}">▶ ${o.t}<small>${o.d}</small></button>`).join('');
+  el('console-btns').innerHTML = w.options.map((o, i) => {
+    const risky = o.gamble || (o.fx && o.fx.powder <= -20);
+    return `<button class="pick${risky ? ' risky' : ''}" data-pick="${i}">▶ ${o.t}${risky ? '<em class="risk-tag">⚠ 高风险</em>' : ''}<small>${o.d}</small></button>`;
+  }).join('');
   document.querySelectorAll('[data-pick]').forEach((b) => { b.onclick = () => settle(w, w.options[Number(b.dataset.pick)]); });
   sfx.win();
   speak(`扫描完成！${w.cn}，宜居度 ${starsOf(w.rating)}——「${w.verdict}」。档案和手记都写好了，就差你拍板。`);
@@ -382,7 +391,8 @@ function showReport(driftingArg) {
       : S.fuel >= 30 && S.samples >= 10
         ? '船长总结：油没见底、样本塞满舱、表亲家也去过了。这一趟，本船长打满分。'
         : '船长总结：稳扎稳打，点亮了六颗星。糯米糍号的日志写满了，我们回家。';
-  const route = ['地球', ...discoveries.map((j) => j.cn)].join(' → ');
+  const route = ['地球', ...discoveries.map((j) => j.cn)]
+    .map((x) => `<span class="route-chip">${x}</span>`).join('<span class="route-arrow">→</span>');
   el('overlay-body').innerHTML = `<h2>🏆 《糯米糍号星际考察总结报告》${isDrift ? ' · 漂流者结局（未完成版）' : ''}</h2>
     <p>船长：糯米糍（粉色毛绒团子） · 飞船：糯米糍号 · 出发地：地球</p>
     ${isDrift ? '<p class="card-risk" style="margin-top:8px">🛟 <b>漂流者结局：</b>燃料耗尽，所有航线与补给都已够不着，糯米糍号进入漂流模式。这不是失败结算——你探索过的星球、走过的航线、赢到的勋章，全都在这份报告里。</p>' : ''}
@@ -397,6 +407,13 @@ function showReport(driftingArg) {
     <p style="margin-top:10px">数据来源：NASA Exoplanet Archive 与 NASA 公开影像（图片已打包进游戏本地，离线可用）。本报告按你这一局的航线与决定生成，可截图留念。</p>`;
   el('overlay').classList.remove('hide');
 }
+
+// 配乐开关：原创 Web Audio 合成，默认关
+el('music-btn').onclick = () => {
+  const on = music.toggle();
+  el('music-btn').textContent = on ? '🎵 配乐：开' : '🎵 配乐：关';
+  el('music-btn').classList.toggle('on', on);
+};
 
 // 键盘也能玩：M 星图 / L 日志 / R 报告 / Esc 关页
 window.addEventListener('keydown', (e) => {

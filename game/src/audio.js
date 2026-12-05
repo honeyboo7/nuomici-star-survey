@@ -22,3 +22,47 @@ export const sfx = {
   win() { [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.18, 'triangle', 0.055, i * 0.09)); },
   err() { beep(170, 0.28, 'square', 0.04); },
 };
+
+// ============ 原创环境配乐（Web Audio 现场合成，无任何音频素材） ============
+// 灵感是「时间流淌、星辰在前」的极简循环：慢和声垫 + 稀疏琶音，旋律与和声
+// 全部由代码按音阶生成，不引用任何既有作品。默认关闭，玩家点开关才响
+// （也符合浏览器必须由用户手势启动音频的规则）。
+const CHORDS = [
+  [130.81, 196.00, 246.94, 329.63],  // C3 G3 B3 E4 — Cmaj7
+  [110.00, 164.81, 261.63, 329.63],  // A2 E3 C4 E4 — Am7
+  [87.31, 174.61, 220.00, 329.63],   // F2 F3 A3 E4 — Fmaj7
+  [98.00, 196.00, 293.66, 392.00],   // G2 G3 D4 G4 — G
+];
+const ARP = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33];
+let musicOn = false; let musicTimer = null; let chordIdx = 0; let arpIdx = 0;
+function padChord(freqs) {
+  const c = ctx(); if (!c) return;
+  const t0 = c.currentTime;
+  for (const f of freqs) {
+    const osc = c.createOscillator(); const amp = c.createGain(); const flt = c.createBiquadFilter();
+    osc.type = 'triangle'; osc.frequency.value = f;
+    flt.type = 'lowpass'; flt.frequency.value = 900;
+    amp.gain.setValueAtTime(0.0001, t0);
+    amp.gain.exponentialRampToValueAtTime(0.016, t0 + 1.6);
+    amp.gain.setValueAtTime(0.016, t0 + 4.4);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t0 + 6.2);
+    osc.connect(flt); flt.connect(amp); amp.connect(c.destination);
+    osc.start(t0); osc.stop(t0 + 6.3);
+  }
+}
+function musicStep() {
+  if (!musicOn) return;
+  padChord(CHORDS[chordIdx % CHORDS.length]); chordIdx++;
+  // 每小节洒两颗琶音，像远处的星星眨眼
+  beep(ARP[arpIdx % ARP.length], 1.4, 'sine', 0.012, 0.8); arpIdx++;
+  beep(ARP[arpIdx % ARP.length], 1.4, 'sine', 0.010, 2.9); arpIdx++;
+  musicTimer = setTimeout(musicStep, 6000);
+}
+export const music = {
+  toggle() {
+    musicOn = !musicOn;
+    if (musicOn) { chordIdx = 0; musicStep(); }
+    else if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; }
+    return musicOn;
+  },
+};
