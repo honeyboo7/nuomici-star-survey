@@ -61,6 +61,9 @@ function paintMeters() {
   el('goal-text').textContent = S.done.length === WORLDS.length
     ? '考察完成！打开右边的考察报告看总结'
     : upcoming ? `前往 ${upcoming.cn}（${upcoming.ly} 光年 · 燃料 ${price(upcoming)}）` : '自由巡航';
+  el('win-target').textContent = S.done.length === WORLDS.length
+    ? '🏆 考察完成 · 回港看报告'
+    : upcoming ? `🎯 下一站：${upcoming.cn} · ${upcoming.ly} 光年` : '';
   el('cabinet-items').innerHTML = S.journal.length
     ? S.journal.map((j) => `<span>🎁 ${j.gift}</span>`).join('')
     : '<span class="none">还没有纪念品，去探索吧</span>';
@@ -264,10 +267,10 @@ function unveil(w) {
     <div class="data-grid">
       <div><span>距离</span><b>${w.ly} 光年</b></div>
       <div><span>大小</span><b>${w.size}</b></div>
-      <div><span>温度</span><b>${w.temp}</b></div>
+      <div class="hot"><span>温度</span><b>${w.temp}</b></div>
       <div><span>公转周期</span><b>${w.orbit}</b></div>
       <div><span>大气</span><b>${w.air}</b></div>
-      <div><span>危险度</span><b>${w.danger}</b></div>
+      <div class="danger-cell"><span>危险度</span><b>${w.danger}</b></div>
     </div>
     <p style="margin-top:7px"><b>客观档案：</b>${w.facts}</p>
     <p class="card-note">🧑‍🚀 <b>船长手记：</b>${w.diary}</p>

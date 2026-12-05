@@ -249,3 +249,52 @@ button { font: inherit; cursor: pointer; }
 .route-line{line-height:2}
 #music-btn{background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit}
 #music-btn.on{background:#ffe3ef;border-color:var(--pink-deep);color:#a03d68}
+
+/* ===== v5 最终微调：报告装进一屏、星图锚点、标签与数据突出 ===== */
+#overlay .page{padding:14px 22px}
+#overlay h2{font-size:20px;margin-bottom:5px}
+.summary{margin:8px 0;gap:8px}
+.summary div{padding:7px}
+.summary b{font-size:24px}
+#overlay td,#overlay th{padding:3.5px 8px}
+#overlay table{font-size:13px}
+.best-pick{margin-top:9px;padding:9px 13px;font-size:14px;line-height:1.5}
+.report-h{margin:10px 0 5px}
+.medal{padding:6px 10px}
+.route-line{line-height:1.9}
+#starmap{background:
+  radial-gradient(600px 300px at 30% 38%, rgba(255,143,190,.12), transparent 60%),
+  radial-gradient(700px 340px at 76% 66%, rgba(127,227,177,.09), transparent 60%),
+  radial-gradient(ellipse at 32% 38%, #1d2a4a 0%, #0c1220 72%)}
+.planet-dot.target .orb{box-shadow:0 0 0 6px rgba(255,209,102,.5),0 0 32px 12px rgba(255,209,102,.75)}
+@keyframes targetpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.stat-strip span{font-size:12px;padding:3px 10px}
+.data-grid .hot{background:#fff3e0;border-color:#f0b35e}
+.data-grid .danger-cell{background:#fdeceb;border-color:#e4572e}
+.shelf span{padding:4px 9px}
+.captain-line{margin:6px 0 2px}
+.summary div{padding:6px}
+.best-pick{padding:8px 13px}
+
+/* ===== v6：驾驶舱空间深度 ===== */
+#depth{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:17px;
+  box-shadow: inset 0 0 0 3px rgba(255,214,232,.35),
+              inset 0 0 120px 42px rgba(16,6,16,.62),
+              inset 0 -64px 74px -34px rgba(16,6,16,.65)}
+.cf-top{background:rgba(43,18,34,.82)}
+.cf-top::before,.cf-top::after{content:"";position:absolute;top:-9px;width:4px;height:9px;background:#8a5a74;border-radius:2px}
+.cf-top::before{left:16%}
+.cf-top::after{right:16%}
+.cf-console{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:470px;height:42px;
+  background:linear-gradient(180deg,#5a2c46,#33182a);border:2px solid rgba(255,205,228,.4);border-bottom:none;
+  border-radius:22px 22px 0 0;display:flex;justify-content:space-between;padding:8px 30px 0}
+.cf-console .gauge{width:23px;height:23px;border-radius:50%;display:block;
+  border:2px solid rgba(255,227,240,.65);
+  background:radial-gradient(circle at 50% 50%, #ffd166 1.6px, transparent 2.4px),
+             conic-gradient(from 210deg, #7fe3b1 0 40%, #ffd166 40% 65%, #e4572e 65% 80%, #2c3e55 80% 100%)}
+#captain svg{width:148px}
+#win-target{position:absolute;top:42px;right:14px;z-index:6;pointer-events:none;
+  background:rgba(43,18,34,.82);border:1.5px solid #ffd166;color:#ffe9a8;
+  border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800}
+.tab small{display:block;font-size:8.5px;letter-spacing:1.5px;color:#97755d;font-weight:800;margin-top:1px}
+.tab.on small{color:#8a4a65}
