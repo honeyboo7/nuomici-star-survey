@@ -13,6 +13,7 @@
     <div id="brand">
       <span class="rocket">🚀</span>
       <div><h1>糯米糍号</h1><small>NUOMICI STAR SURVEY · 深空考察</small></div>
+      <button id="music-btn" title="原创合成配乐（Web Audio 现场生成）">🎵 配乐：关</button>
     </div>
     <div id="meters">
       <div class="meter"><label>⛽ 燃料 FUEL</label><b id="m-fuel">110</b><div class="track"><i id="m-fuel-bar"></i></div></div>
@@ -41,6 +42,18 @@
     <!-- 中央舷窗：宇宙是画，舱是相框 -->
     <section id="window-wrap">
       <div id="window">
+        <div id="cockpit-frame">
+          <div class="cf-side left"></div>
+          <div class="cf-side right"></div>
+          <div class="cf-top">
+            <span class="cf-item"><i class="cf-light ok"></i>氧气 O₂</span>
+            <span class="cf-item"><i class="cf-light ok"></i>导航 NAV</span>
+            <span class="cf-item"><i class="cf-light warn"></i>温控</span>
+            <span class="cf-item"><i class="cf-light ok"></i>通讯 COM</span>
+            <span class="cf-item"><i class="cf-light pink"></i>糯米糍系统</span>
+          </div>
+          <div class="cf-bottom"></div>
+        </div>
         <img id="view-img" src="./assets/earth.jpg" alt="舷窗外的宇宙（NASA 公开影像，已打包本地）">
         <div id="glare"></div><div id="lines"></div><div id="dust"></div>
         <div id="warpfx" class="hide">✦ 跃 迁 中 ✦</div>
