@@ -12,13 +12,18 @@ const shotMode = query.get('shot');
 const S = {
   ...FLEET_START,
   done: [], journal: [], ly: 0, beacon: false, beacons: 0,
-  here: null, picked: null, usedRevisit: [], drifting: false, path: [],
+  here: null, picked: null, usedRevisit: [], drifting: false, path: [], day: 1,
 };
 
 const world = (key) => WORLDS.find((w) => w.key === key);
 const price = (w) => Math.max(2, Math.round(w.cost * (S.beacon ? 0.8 : 1)));
 // 回访已探索的星球走的是探明航线，油耗半价——补给和补立信标因此永远回得去。
 const tripPrice = (w) => (S.done.includes(w.key) ? Math.max(1, Math.round(price(w) / 2)) : price(w));
+// 任务天数：每段航程按距离耗时（约 22 光年/天），回访走探明航线耗时减半。
+// 天数是软性维度——参与节奏评价与称号，不设硬失败，免得和自由选星打架。
+const legDays = (w) => Math.max(1, Math.round(w.ly / 22));
+const tripDays = (w) => (S.done.includes(w.key) ? Math.max(1, Math.ceil(legDays(w) / 2)) : legDays(w));
+const DAY_BUDGET = 90;
 const canGo = (w) => !w.need || S.samples >= w.need;
 
 function speak(line) {
@@ -54,6 +59,8 @@ function paintMeters() {
   el('m-dust').textContent = Math.round(S.dust);
   el('m-samples').textContent = S.samples;
   el('m-visited').textContent = `${S.done.length} / ${WORLDS.length}`;
+  el('m-day').textContent = `D${S.day} / ${DAY_BUDGET}`;
+  el('m-day-bar').style.width = `${Math.min(100, (S.day / DAY_BUDGET) * 100)}%`;
   el('m-fuel-bar').style.width = `${Math.max(0, Math.min(100, S.fuel))}%`;
   el('m-powder-bar').style.width = `${Math.max(0, Math.min(100, S.powder))}%`;
   el('m-ly').textContent = S.ly.toLocaleString('en-US');
@@ -95,7 +102,7 @@ function briefing() {
   el('console-title').textContent = '任务简报';
   el('console-body').innerHTML = `
     <p>从地球出发，点亮 <b>6 颗真实系外行星</b>。玩法一句话：看星图 → 算油 → 跃迁 → 扫描 → 写日志 → 做决定。</p>
-    <div class="stat-strip"><span>🌍 6 颗真实行星</span><span>🛣 最远 1,400 光年</span><span>🔭 数据源 NASA Exoplanet Archive</span><span>📴 全离线 · 零网络请求</span></div>
+    <div class="stat-strip"><span>🌍 6 颗真实行星</span><span>🛣 最远 1,400 光年</span><span>📅 90 天任务期</span><span>🔭 数据源 NASA Exoplanet Archive</span><span>📴 全离线 · 零网络请求</span></div>
     <div class="row"><span>航线</span><b>完全自由选星（推荐先近后远）</b></div>
     <div class="row"><span>终局</span><b>S 级 · 开普勒-452b（1400 光年）</b></div>
     <div class="row"><span>解锁</span><b>样本 ≥ 5 才能校准远距跃迁</b></div>
@@ -133,13 +140,13 @@ function showMap() {
     btn.style.left = w.pos[0] + '%'; btn.style.top = w.pos[1] + '%';
     btn.innerHTML = `<span class="orb" style="background:${visited ? '#a5dcba' : locked ? '#54678c' : '#f0aac2'}">${visited ? '✓' : locked ? '🔒' : ''}</span>` +
       `<b>${visited || !locked ? w.cn : '🔒 未知星球'}</b>` +
-      `<small>${visited ? '✅ 已探索 · 可半价回访 ⛽' + tripPrice(w) : locked ? w.hint + `（需样本 ${w.need}）` : (nextTarget && w.key === nextTarget.key ? '🎯 下一站推荐 · ' : '') + w.hint + ' · ⛽' + price(w) + ' · ' + w.danger.split(' · ')[0]}</small>`;
+      `<small>${visited ? '✅ 已探索 · 可半价回访 ⛽' + tripPrice(w) + ' · 📅' + tripDays(w) + '天' : locked ? w.hint + `（需样本 ${w.need}）` : (nextTarget && w.key === nextTarget.key ? '🎯 下一站推荐 · ' : '') + w.hint + ' · ⛽' + price(w) + ' · 📅' + legDays(w) + '天 · ' + w.danger.split(' · ')[0]}</small>`;
     btn.onclick = () => fly(w);
     nodes.appendChild(btn);
   }
   el('console-title').textContent = '星图 · 航线与油耗';
   el('console-body').innerHTML = WORLDS.map((w) =>
-    `<div class="row"><span>${S.done.includes(w.key) ? '✅' : canGo(w) ? '🪐' : '🔒'} ${w.cn}</span><b>${w.ly} 光年 · ⛽${tripPrice(w)}${S.done.includes(w.key) ? '（回访半价）' : ''}</b></div>`).join('') +
+    `<div class="row"><span>${S.done.includes(w.key) ? '✅' : canGo(w) ? '🪐' : '🔒'} ${w.cn}</span><b>${w.ly} 光年 · ⛽${tripPrice(w)} · 📅${tripDays(w)}天${S.done.includes(w.key) ? '（回访半价）' : ''}</b></div>`).join('') +
     '<p class="card-note">远跳贵油：开普勒两兄弟是大开销。先补给、先立信标，长途会轻松很多——顺序就是策略。</p>';
   el('console-btns').innerHTML = '<button id="go-back">↩ 回驾驶舱</button>';
   el('go-back').onclick = hideMap;
@@ -218,6 +225,7 @@ function fly(w) {
     warp.classList.add('hide');
     el('window').classList.remove('shaking');
     S.fuel -= cost; S.ly += w.ly;
+    S.day += tripDays(w);
     S.path.push(w.key);
     floatFx({ fuel: -cost });
     park(w, revisit); paintMeters();
@@ -396,8 +404,26 @@ function showReport(driftingArg) {
         : '船长总结：稳扎稳打，点亮了六颗星。糯米糍号的日志写满了，我们回家。';
   const route = ['地球', ...discoveries.map((j) => j.cn)]
     .map((x) => `<span class="route-chip">${x}</span>`).join('<span class="route-arrow">→</span>');
+  // 称号：按完成度与收获授予，让这一趟有个「段位」——靠前作品的等级外显打法。
+  const rank = S.done.length >= 6 && S.samples >= 10 ? '👑 糯米糍传奇'
+    : S.done.length >= 6 ? '🌟 远航家'
+    : S.done.length >= 4 ? '🧭 星图师'
+    : S.done.length >= 2 ? '🔭 勘测员' : '🌱 见习船长';
+  // 节奏评价：天数只做软评价（不设硬失败），但路线长短真的会影响这句判语。
+  const pace = S.done.length >= WORLDS.length
+    ? (S.day <= 80 ? '⚡ 风驰电掣——路线干净利落' : S.day <= 95 ? '🎯 稳扎稳打——节奏刚刚好' : '🐢 慢工细活——沿途没少看风景')
+    : '🧭 仍在路上——故事未完待续';
+  // 遗憾量化：没点亮的星球还藏着多少样本与星尘，估算出来写在报告里，留个下一趟的念想。
+  const unexplored = WORLDS.filter((w) => !S.done.includes(w.key));
+  const missedSamples = unexplored.reduce((s, w) => s + Math.max(0, ...w.options.map((o) => (o.fx && o.fx.samples) || 0)), 0);
+  const missedDust = unexplored.reduce((s, w) => s + Math.max(0, ...w.options.map((o) => (o.fx && o.fx.dust) || 0)), 0);
+  const regretLine = unexplored.length === 0
+    ? '🌌 <b>遗憾清零：</b>六颗星全部点亮，一颗都没有错过。'
+    : `🕳 <b>未竟之旅：</b>还有 ${unexplored.length} 颗星未点亮（${unexplored.map((w) => w.cn).join('、')}），估算错过样本约 ${missedSamples} 份、星尘约 ${missedDust}——下一趟把它们补上。`;
   el('overlay-body').innerHTML = `<h2>🏆 《糯米糍号星际考察总结报告》${isDrift ? ' · 漂流者结局（未完成版）' : ''}</h2>
     <p>船长：糯米糍（粉色毛绒团子） · 飞船：糯米糍号 · 出发地：地球</p>
+    <div class="rank-banner">🏅 本次远征称号：<b>${rank}</b><span>📅 任务用时 <b>${S.day} 天</b>（预算 ${DAY_BUDGET} 天）· 节奏评价：<b>${pace}</b></span></div>
+    <p class="regret-line">${regretLine}</p>
     ${isDrift ? '<p class="card-risk" style="margin-top:8px">🛟 <b>漂流者结局：</b>燃料耗尽，所有航线与补给都已够不着，糯米糍号进入漂流模式。这不是失败结算——你探索过的星球、走过的航线、赢到的勋章，全都在这份报告里。</p>' : ''}
     <div class="summary"><div><b>${S.done.length} / 6</b>已探索星球</div><div><b>${S.ly.toLocaleString('en-US')}</b>总航行（光年）</div><div><b>${S.samples}</b>采集样本</div><div><b>${Math.round(S.dust)}</b>星尘结余</div></div>
     <p class="route-line">🧭 <b>你的航线：</b>${route}</p>
@@ -457,14 +483,14 @@ function stage(name) {
   if (name === 'cockpit') { lookAt(null); briefing(); speak('船长糯米糍就位！六颗真实系外行星在星图上等着被点亮，先看简报，再出发。'); }
   else if (name === 'map') {
     const a = world('proxima');
-    S.fuel = 102; S.dust = 23; S.samples = 1; S.ly = 4.24;
+    S.fuel = 102; S.dust = 23; S.samples = 1; S.ly = 4.24; S.day = 2;
     S.done = ['proxima']; S.path = ['proxima'];
     S.journal = [{ kind: 'discovery', no: a.no, cn: a.cn, en: a.en, ly: a.ly, rating: a.rating, verdict: a.verdict, facts: a.facts, diary: a.diary, gift: a.gift, pick: a.options[0].t, outcome: a.options[0].out }];
     briefing(); showMap();
   }
   else if (name === 'scan') {
     const a = world('proxima'); const b = world('trappist'); const c = world('cancri');
-    S.fuel = 66; S.powder = 78; S.dust = 41; S.samples = 3; S.ly = 43.7;
+    S.fuel = 66; S.powder = 78; S.dust = 41; S.samples = 3; S.ly = 43.7; S.day = 4;
     S.done = ['proxima', 'trappist'];
     S.path = ['proxima', 'trappist'];
     S.journal = [a, b].map((w) => ({ kind: 'discovery', no: w.no, cn: w.cn, en: w.en, ly: w.ly, rating: w.rating, verdict: w.verdict, facts: w.facts, diary: w.diary, gift: w.gift, pick: w.options[0].t, outcome: w.options[0].out }));
@@ -478,7 +504,7 @@ function stage(name) {
     lookAt(b); paintMeters(); showReport(true);
     speak('燃料见底了。糯米糍号进入漂流模式——日志还在，星星还在。');
   } else if (name === 'report') {
-    S.fuel = 28; S.powder = 60; S.dust = 92; S.samples = 12; S.ly = 2469.7;
+    S.fuel = 28; S.powder = 60; S.dust = 92; S.samples = 12; S.ly = 2469.7; S.day = 78;
     S.done = WORLDS.map((w) => w.key);
     S.journal = WORLDS.map((w) => ({ no: w.no, cn: w.cn, en: w.en, ly: w.ly, rating: w.rating, verdict: w.verdict, facts: w.facts, diary: w.diary, gift: w.gift, pick: w.options[0].t, outcome: w.options[0].out }));
     lookAt(world('kepler452')); paintMeters(); showReport();

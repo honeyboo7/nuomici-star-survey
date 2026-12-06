@@ -298,3 +298,24 @@ button { font: inherit; cursor: pointer; }
   border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800}
 .tab small{display:block;font-size:8.5px;letter-spacing:1.5px;color:#97755d;font-weight:800;margin-top:1px}
 .tab.on small{color:#8a4a65}
+
+/* ===== v7：称号横幅 + 遗憾量化（报告继续保持一屏） ===== */
+.rank-banner{margin-top:8px;background:linear-gradient(135deg,#fff3df,#fdeef4);border:2.5px solid var(--gold);border-radius:13px;
+  padding:6px 13px;font-size:14.5px;display:flex;gap:16px;flex-wrap:wrap;align-items:baseline}
+.rank-banner span{font-size:12.5px;color:var(--ink)}
+.regret-line{font-size:12.5px;margin-top:6px}
+#overlay td,#overlay th{padding:2.5px 8px}
+#overlay table{font-size:12.5px}
+.route-line{line-height:1.7}
+#m-day-bar{background:linear-gradient(90deg,#7fb2e5,#5a86c9)}
+.summary b{font-size:22px}
+.best-pick{line-height:1.42}
+.rank-banner{padding:5px 13px;margin-top:6px}
+.regret-line{margin-top:4px}
+#overlay h2{margin-bottom:4px}
+#overlay .page{padding:12px 22px 10px}
+.summary{margin:6px 0}
+.best-pick{padding:7px 13px}
+.captain-line{margin:5px 0 1px}
+.shelf span{padding:3px 9px}
+#overlay .page{padding-bottom:8px}
