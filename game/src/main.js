@@ -12,7 +12,7 @@ const shotMode = query.get('shot');
 const S = {
   ...FLEET_START,
   done: [], journal: [], ly: 0, beacon: false, beacons: 0,
-  here: null, picked: null, usedRevisit: [], drifting: false, path: [], day: 1,
+  here: null, picked: null, usedRevisit: [], drifting: false, path: [], day: 1, modes: [],
 };
 
 const world = (key) => WORLDS.find((w) => w.key === key);
@@ -24,6 +24,11 @@ const tripPrice = (w) => (S.done.includes(w.key) ? Math.max(1, Math.round(price(
 const legDays = (w) => Math.max(1, Math.round(w.ly / 22));
 const tripDays = (w) => (S.done.includes(w.key) ? Math.max(1, Math.ceil(legDays(w) / 2)) : legDays(w));
 const DAY_BUDGET = 90;
+// 双速模式：每一跳单独选——🚀疾行原价原速；🐢慢行燃料六折、天数翻倍。
+// 时间的代价由报告的节奏评价与称号承担，所以慢行不是无脑最优：全程慢行到不了「风驰电掣」。
+const ECO_FUEL = 0.6;
+const modePrice = (w, mode) => (mode === 'eco' ? Math.max(1, Math.ceil(tripPrice(w) * ECO_FUEL)) : tripPrice(w));
+const modeDays = (w, mode) => (mode === 'eco' ? tripDays(w) * 2 : tripDays(w));
 const canGo = (w) => !w.need || S.samples >= w.need;
 
 function speak(line) {
@@ -101,7 +106,7 @@ function lookAt(w, caption) {
 function briefing() {
   el('console-title').textContent = '任务简报';
   el('console-body').innerHTML = `
-    <p>从地球出发，点亮 <b>6 颗真实系外行星</b>。玩法一句话：看星图 → 算油 → 跃迁 → 扫描 → 写日志 → 做决定。</p>
+    <p>从地球出发，点亮 <b>6 颗真实系外行星</b>。玩法一句话：看星图 → 算油 → 跃迁 → 扫描 → 写日志 → 做决定。每一跳自己选速度：🚀 疾行烧油赶路，或 🐢 慢行省油耗日子。</p>
     <div class="stat-strip"><span>🌍 6 颗真实行星</span><span>🛣 最远 1,400 光年</span><span>📅 90 天任务期</span><span>🔭 数据源 NASA Exoplanet Archive</span><span>📴 全离线 · 零网络请求</span></div>
     <div class="row"><span>航线</span><b>完全自由选星（推荐先近后远）</b></div>
     <div class="row"><span>终局</span><b>S 级 · 开普勒-452b（1400 光年）</b></div>
@@ -145,12 +150,18 @@ function showMap() {
     nodes.appendChild(btn);
   }
   el('console-title').textContent = '星图 · 航线与油耗';
-  el('console-body').innerHTML = WORLDS.map((w) =>
-    `<div class="row"><span>${S.done.includes(w.key) ? '✅' : canGo(w) ? '🪐' : '🔒'} ${w.cn}</span><b>${w.ly} 光年 · ⛽${tripPrice(w)} · 📅${tripDays(w)}天${S.done.includes(w.key) ? '（回访半价）' : ''}</b></div>`).join('') +
-    '<p class="card-note">远跳贵油：开普勒两兄弟是大开销。先补给、先立信标，长途会轻松很多——顺序就是策略。</p>';
+  el('console-body').innerHTML = WORLDS.map((w) => {
+    if (!canGo(w)) return `<div class="row"><span>🔒 ${w.cn}</span><b>${w.ly} 光年 · 需样本 ${w.need} 校准</b></div>`;
+    const visited = S.done.includes(w.key);
+    return `<div class="row leg-row"><span>${visited ? '✅' : '🪐'} ${w.cn}${visited ? '（回访半价）' : ''}</span><span class="leg-btns"><button class="leg-btn" data-fly="fast:${w.key}">🚀 ${modePrice(w, 'fast')}油·${modeDays(w, 'fast')}天</button><button class="leg-btn eco" data-fly="eco:${w.key}">🐢 ${modePrice(w, 'eco')}油·${modeDays(w, 'eco')}天</button></span></div>`;
+  }).join('') +
+    '<p class="card-note">每一跳自己选速度：🚀 疾行原价原速，🐢 慢行燃料六折、天数翻倍。点星球默认疾行；远跳先补给、先立信标。</p>';
+  el('console-body').querySelectorAll('[data-fly]').forEach((b) => {
+    b.onclick = () => { const [m, k] = b.dataset.fly.split(':'); fly(world(k), m); };
+  });
   el('console-btns').innerHTML = '<button id="go-back">↩ 回驾驶舱</button>';
   el('go-back').onclick = hideMap;
-  speak('星图展开啦！想去哪颗点哪颗，没有固定路线；每颗星的油耗都标在它旁边，薄荷绿的线是我们飞过的航迹。');
+  speak('星图展开啦！想去哪颗点哪颗，没有固定路线；每一跳还能自己选速度：疾行烧油赶路，慢行省油耗日子。薄荷绿的线是我们飞过的航迹。');
 }
 
 function hideMap() {
@@ -168,7 +179,7 @@ function rescueCeiling() {
   while (changed) {
     changed = false;
     for (const w of [...pool]) {
-      if (tripPrice(w) <= f + 4 * Math.floor(Math.max(0, d) / 10)) {
+      if (modePrice(w, 'eco') <= f + 4 * Math.floor(Math.max(0, d) / 10)) {
         const fx = (w.key === 'trappist' && !S.beacon) ? { dust: -8 } : w.revisit.fx;
         if (fx.fuel) f += fx.fuel;
         if (fx.dust) d += fx.dust;
@@ -185,7 +196,8 @@ function isStranded() {
   if (!rest.length || S.drifting) return false;
   const ceiling = rescueCeiling();
   const beaconPotential = !S.beacon && S.done.includes('trappist') && !S.usedRevisit.includes('trappist');
-  const effPrice = (w) => (beaconPotential && !S.beacon ? Math.max(2, Math.round(w.cost * 0.8)) : price(w));
+  // 最便宜的生路按慢行六折算：慢行够得着，就不算绝路。
+  const effPrice = (w) => Math.max(1, Math.ceil((beaconPotential && !S.beacon ? Math.max(2, Math.round(w.cost * 0.8)) : price(w)) * ECO_FUEL));
   const reachable = rest.filter((w) => canGo(w));
   if (reachable.some((w) => effPrice(w) <= ceiling)) return false;
   if (reachable.length) return true;
@@ -201,15 +213,21 @@ function startDrifting() {
   window.setTimeout(() => showReport(true), 1000);
 }
 
-function fly(w) {
+function fly(w, mode = 'fast') {
   if (S.drifting) { sfx.err(); speak('我们正在漂流中。飞是飞不动了，但日志和报告都在——这一趟的故事，已经写在里面了。'); return; }
   const revisit = S.done.includes(w.key);
   if (!canGo(w)) { sfx.err(); speak(`还飞不了：去 ${w.cn} 需要样本 ≥ ${w.need} 来校准远距跃迁。先在近处多采几份样本吧。`); return; }
-  const cost = tripPrice(w);
+  const eco = mode === 'eco';
+  const cost = modePrice(w, mode);
+  const days = modeDays(w, mode);
   if (S.fuel < cost) {
     sfx.err();
+    if (!eco && S.fuel >= modePrice(w, 'eco')) {
+      speak(`疾行去 ${w.cn} 油不够（要 ${cost}）！航线清单里有 🐢 慢行：燃料只要 ${modePrice(w, 'eco')}（六折），代价是多花一倍天数（${modeDays(w, 'eco')} 天）。`);
+      return;
+    }
     if (isStranded()) { startDrifting(); return; }
-    speak('燃料不够啦！已探索的星球能半价回访：回 K2-18 b 补给、回 TRAPPIST-1e 补立信标都行；再不行，左轨有「紧急转换」，星尘能换燃料。');
+    speak('燃料不够啦！已探索的星球能半价回访：回 K2-18 b 补给、回 TRAPPIST-1e 补立信标都行；再不行，左轨有「紧急转换」，星尘能换燃料。慢行也能省油：燃料六折、天数翻倍。');
     return;
   }
   sfx.jump(); hideMap();
@@ -218,14 +236,19 @@ function fly(w) {
     `<i class="streak" style="top:${4 + i * 7}%;animation-delay:${(i % 5) * 0.09}s"></i>`).join('');
   warp.classList.remove('hide');
   el('window').classList.add('shaking');
-  speak(revisit
-    ? `回访 ${w.cn}：探明航线半价，燃料 −${cost}。老地方，我们回来了。`
-    : `跃迁！目标 ${w.cn}，${w.ly} 光年，燃料 −${cost}。抓稳——星尘在往后跑！`);
+  speak(eco
+    ? (revisit
+      ? `慢行回访 ${w.cn}：燃料 −${cost}（六折），沿着探明航线慢慢飘 ${days} 天。老地方，不着急。`
+      : `慢行巡航去 ${w.cn}：燃料 −${cost}（六折），慢慢飘 ${days} 天。星星不催我们。`)
+    : (revisit
+      ? `回访 ${w.cn}：探明航线半价，燃料 −${cost}，${days} 天航程。老地方，我们回来了。`
+      : `跃迁！目标 ${w.cn}，${w.ly} 光年，燃料 −${cost}，${days} 天航程。抓稳——星尘在往后跑！`));
   window.setTimeout(() => {
     warp.classList.add('hide');
     el('window').classList.remove('shaking');
     S.fuel -= cost; S.ly += w.ly;
-    S.day += tripDays(w);
+    S.day += days;
+    S.modes.push(eco ? 'eco' : 'fast');
     S.path.push(w.key);
     floatFx({ fuel: -cost });
     park(w, revisit); paintMeters();
@@ -422,7 +445,7 @@ function showReport(driftingArg) {
     : `🕳 <b>未竟之旅：</b>还有 ${unexplored.length} 颗星未点亮（${unexplored.map((w) => w.cn).join('、')}），估算错过样本约 ${missedSamples} 份、星尘约 ${missedDust}——下一趟把它们补上。`;
   el('overlay-body').innerHTML = `<h2>🏆 《糯米糍号星际考察总结报告》${isDrift ? ' · 漂流者结局（未完成版）' : ''}</h2>
     <p>船长：糯米糍（粉色毛绒团子） · 飞船：糯米糍号 · 出发地：地球</p>
-    <div class="rank-banner">🏅 本次远征称号：<b>${rank}</b><span>📅 任务用时 <b>${S.day} 天</b>（预算 ${DAY_BUDGET} 天）· 节奏评价：<b>${pace}</b></span></div>
+    <div class="rank-banner">🏅 本次远征称号：<b>${rank}</b><span>📅 任务用时 <b>${S.day} 天</b>（预算 ${DAY_BUDGET} 天）· 节奏评价：<b>${pace}</b>${S.modes.length ? ` · 🚀疾行 ${S.modes.filter((m) => m === 'fast').length} 段 / 🐢慢行 ${S.modes.filter((m) => m === 'eco').length} 段` : ''}</span></div>
     <p class="regret-line">${regretLine}</p>
     ${isDrift ? '<p class="card-risk" style="margin-top:8px">🛟 <b>漂流者结局：</b>燃料耗尽，所有航线与补给都已够不着，糯米糍号进入漂流模式。这不是失败结算——你探索过的星球、走过的航线、赢到的勋章，全都在这份报告里。</p>' : ''}
     <div class="summary"><div><b>${S.done.length} / 6</b>已探索星球</div><div><b>${S.ly.toLocaleString('en-US')}</b>总航行（光年）</div><div><b>${S.samples}</b>采集样本</div><div><b>${Math.round(S.dust)}</b>星尘结余</div></div>
@@ -504,7 +527,7 @@ function stage(name) {
     lookAt(b); paintMeters(); showReport(true);
     speak('燃料见底了。糯米糍号进入漂流模式——日志还在，星星还在。');
   } else if (name === 'report') {
-    S.fuel = 28; S.powder = 60; S.dust = 92; S.samples = 12; S.ly = 2469.7; S.day = 78;
+    S.fuel = 28; S.powder = 60; S.dust = 92; S.samples = 12; S.ly = 2469.7; S.day = 78; S.modes = ['fast', 'eco', 'fast', 'fast', 'eco', 'fast'];
     S.done = WORLDS.map((w) => w.key);
     S.journal = WORLDS.map((w) => ({ no: w.no, cn: w.cn, en: w.en, ly: w.ly, rating: w.rating, verdict: w.verdict, facts: w.facts, diary: w.diary, gift: w.gift, pick: w.options[0].t, outcome: w.options[0].out }));
     lookAt(world('kepler452')); paintMeters(); showReport();

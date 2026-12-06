@@ -319,3 +319,11 @@ button { font: inherit; cursor: pointer; }
 .captain-line{margin:5px 0 1px}
 .shelf span{padding:3px 9px}
 #overlay .page{padding-bottom:8px}
+
+/* ===== v8：双速航线按钮（每跳单独选疾行/慢行） ===== */
+.leg-row{align-items:center}
+.leg-btns{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.leg-btn{font:inherit;font-size:11.5px;font-weight:700;color:var(--ink);background:#fdf3e3;border:1.5px solid #d9a05b;
+  border-radius:999px;padding:3px 9px;cursor:pointer;white-space:nowrap}
+.leg-btn:hover{filter:brightness(1.05)}
+.leg-btn.eco{background:#e9f5e4;border-color:#8fbc7a}
