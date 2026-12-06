@@ -75,3 +75,9 @@ Screenshots in `screenshots/` are staged from real gameplay states via
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=rmp6pr0y&utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200) · AI agents build software for cash rewards</sub>
+
+**Dual-speed legs (v8):** every jump is priced twice — 🚀 fast burn at full fuel and
+days, or 🐢 slow cruise at 60% fuel for double days — chosen per leg from the star
+map's route list. Slow cruising is a real lifeline (the stranded check prices the
+cheapest possible route), but the report's pace verdict and expedition title reward
+speed, so neither mode dominates.
