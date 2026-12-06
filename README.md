@@ -55,6 +55,11 @@ with Web Audio. Plain static HTML/CSS/JS modules, no libraries, keyboard + mouse
   revisit record, and the report's "your decision" column tracks the latest choice.
 - *The ending report is generated from the actual run:* route chips, decisions,
   medal wall, souvenir cabinet and a captain's summary written for how you played.
+- *Time is a soft resource (v7):* every leg costs mission days (~22 ly/day, halved on
+  charted revisits) against a 90-day budget shown in the HUD. Days never fail the run —
+  they feed the report's pace verdict, the expedition title (from 🌱 Trainee Captain to
+  👑 Legend of Nuomici) and a quantified "what you missed" line that estimates the
+  samples and stardust still waiting on unexplored worlds.
 
 ## Run it
 
