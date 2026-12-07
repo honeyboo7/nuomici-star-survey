@@ -81,3 +81,8 @@ days, or 🐢 slow cruise at 60% fuel for double days — chosen per leg from th
 map's route list. Slow cruising is a real lifeline (the stranded check prices the
 cheapest possible route), but the report's pace verdict and expedition title reward
 speed, so neither mode dominates.
+
+**Final polish (v9):** the map states the trade-off in one line — fast saves days and
+burns more fuel, slow saves fuel and burns more days — and the report closes the
+loop with a mission-day progress bar (days used of the 90-day budget) and a fuel
+ledger (fuel burned in flight, from 110 at departure to what remains).
