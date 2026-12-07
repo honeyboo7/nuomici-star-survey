@@ -12,7 +12,7 @@ const shotMode = query.get('shot');
 const S = {
   ...FLEET_START,
   done: [], journal: [], ly: 0, beacon: false, beacons: 0,
-  here: null, picked: null, usedRevisit: [], drifting: false, path: [], day: 1, modes: [],
+  here: null, picked: null, usedRevisit: [], drifting: false, path: [], day: 1, modes: [], fuelUsed: 0,
 };
 
 const world = (key) => WORLDS.find((w) => w.key === key);
@@ -155,7 +155,7 @@ function showMap() {
     const visited = S.done.includes(w.key);
     return `<div class="row leg-row"><span>${visited ? '✅' : '🪐'} ${w.cn}${visited ? '（回访半价）' : ''}</span><span class="leg-btns"><button class="leg-btn" data-fly="fast:${w.key}">🚀 ${modePrice(w, 'fast')}油·${modeDays(w, 'fast')}天</button><button class="leg-btn eco" data-fly="eco:${w.key}">🐢 ${modePrice(w, 'eco')}油·${modeDays(w, 'eco')}天</button></span></div>`;
   }).join('') +
-    '<p class="card-note">每一跳自己选速度：🚀 疾行原价原速，🐢 慢行燃料六折、天数翻倍。点星球默认疾行；远跳先补给、先立信标。</p>';
+    '<p class="card-note">每一跳自己选速度：🚀 疾行省天数、耗更多燃料 · 🐢 慢行省燃料、耗更多天数。点星球默认疾行；远跳先补给、先立信标。</p>';
   el('console-body').querySelectorAll('[data-fly]').forEach((b) => {
     b.onclick = () => { const [m, k] = b.dataset.fly.split(':'); fly(world(k), m); };
   });
@@ -247,6 +247,7 @@ function fly(w, mode = 'fast') {
     warp.classList.add('hide');
     el('window').classList.remove('shaking');
     S.fuel -= cost; S.ly += w.ly;
+    S.fuelUsed += cost;
     S.day += days;
     S.modes.push(eco ? 'eco' : 'fast');
     S.path.push(w.key);
@@ -446,6 +447,7 @@ function showReport(driftingArg) {
   el('overlay-body').innerHTML = `<h2>🏆 《糯米糍号星际考察总结报告》${isDrift ? ' · 漂流者结局（未完成版）' : ''}</h2>
     <p>船长：糯米糍（粉色毛绒团子） · 飞船：糯米糍号 · 出发地：地球</p>
     <div class="rank-banner">🏅 本次远征称号：<b>${rank}</b><span>📅 任务用时 <b>${S.day} 天</b>（预算 ${DAY_BUDGET} 天）· 节奏评价：<b>${pace}</b>${S.modes.length ? ` · 🚀疾行 ${S.modes.filter((m) => m === 'fast').length} 段 / 🐢慢行 ${S.modes.filter((m) => m === 'eco').length} 段` : ''}</span></div>
+    <div class="progress-line"><span>📅 任务进度 D${S.day} / ${DAY_BUDGET} 天</span><div class="track"><i style="width:${Math.min(100, (S.day / DAY_BUDGET) * 100)}%"></i></div><span>⛽ 航行耗油 ${S.fuelUsed}（出发 110 · 剩余 ${S.fuel}）</span></div>
     <p class="regret-line">${regretLine}</p>
     ${isDrift ? '<p class="card-risk" style="margin-top:8px">🛟 <b>漂流者结局：</b>燃料耗尽，所有航线与补给都已够不着，糯米糍号进入漂流模式。这不是失败结算——你探索过的星球、走过的航线、赢到的勋章，全都在这份报告里。</p>' : ''}
     <div class="summary"><div><b>${S.done.length} / 6</b>已探索星球</div><div><b>${S.ly.toLocaleString('en-US')}</b>总航行（光年）</div><div><b>${S.samples}</b>采集样本</div><div><b>${Math.round(S.dust)}</b>星尘结余</div></div>
@@ -527,7 +529,7 @@ function stage(name) {
     lookAt(b); paintMeters(); showReport(true);
     speak('燃料见底了。糯米糍号进入漂流模式——日志还在，星星还在。');
   } else if (name === 'report') {
-    S.fuel = 28; S.powder = 60; S.dust = 92; S.samples = 12; S.ly = 2469.7; S.day = 78; S.modes = ['fast', 'eco', 'fast', 'fast', 'eco', 'fast'];
+    S.fuel = 28; S.powder = 60; S.dust = 92; S.samples = 12; S.ly = 2469.7; S.day = 78; S.modes = ['fast', 'eco', 'fast', 'fast', 'eco', 'fast']; S.fuelUsed = 96;
     S.done = WORLDS.map((w) => w.key);
     S.journal = WORLDS.map((w) => ({ no: w.no, cn: w.cn, en: w.en, ly: w.ly, rating: w.rating, verdict: w.verdict, facts: w.facts, diary: w.diary, gift: w.gift, pick: w.options[0].t, outcome: w.options[0].out }));
     lookAt(world('kepler452')); paintMeters(); showReport();

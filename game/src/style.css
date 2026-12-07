@@ -327,3 +327,8 @@ button { font: inherit; cursor: pointer; }
   border-radius:999px;padding:3px 9px;cursor:pointer;white-space:nowrap}
 .leg-btn:hover{filter:brightness(1.05)}
 .leg-btn.eco{background:#e9f5e4;border-color:#8fbc7a}
+
+/* ===== v9：报告任务进度条 + 航行耗油总账 ===== */
+.progress-line{display:flex;align-items:center;gap:10px;font-size:12.5px;margin-top:6px}
+.progress-line .track{flex:1;height:8px;background:#eee;border-radius:999px;overflow:hidden}
+.progress-line .track i{display:block;height:100%;background:linear-gradient(90deg,#e8a2bd,#7fb2e5);border-radius:999px}
